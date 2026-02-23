@@ -1,0 +1,66 @@
+name: Deploy LinkedIn Frontend to Server
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy LinkedIn Frontend to Server
+        if: github.ref_name == 'main' || github.ref_name == 'master'
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USERNAME }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          timeout: 60s
+          command_timeout: 10m
+          script: |
+            # Navigate to linkedin frontend project directory
+            cd /root/linkedin-postsiva
+
+            # Stash any local changes and pull latest changes
+            git stash
+            git fetch origin ${{ github.ref_name }}
+            git reset --hard origin/${{ github.ref_name }}
+
+            # Install dependencies (if package.json changed)
+            npm install
+
+            # Build the frontend for production
+            npm run build
+
+            # Verify build was successful
+            if [ -d ".next" ]; then
+              echo "✅ LinkedIn frontend build successful - '.next' directory created"
+              ls -la .next/ | head -5
+            else
+              echo "❌ LinkedIn frontend build failed - '.next' directory not found"
+              exit 1
+            fi
+
+            # Restart PM2 application
+            pm2 restart linkedin-postsiva
+
+            # Wait for PM2 to fully restart
+            sleep 5
+
+            # Check PM2 status
+            pm2 status linkedin-postsiva
+
+            # Test nginx configuration
+            nginx -t
+
+            # Reload nginx
+            systemctl reload nginx
+
+            # Verify linkedin frontend is accessible
+            echo "Testing linkedin frontend accessibility..."
+            curl -I http://localhost:3003/ || echo "LinkedIn frontend test failed"
+            curl -I https://linkedin.postsiva.com/ || echo "LinkedIn frontend HTTPS test failed"
+
+            echo "🚀 LinkedIn frontend deployment completed successfully!"

@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #0077B5;
+  --color-primary-foreground: #ffffff;
+}
+
+/* Base: smaller scale so UI doesn't feel zoomed in */
+html {
+  font-size: 12px;
+}
+
+/* md: 768px+ */
+@media (min-width: 768px) {
+  html {
+    font-size: 13px;
+  }
+}
+
+/* xl: 1280px+ */
+@media (min-width: 1280px) {
+  html {
+    font-size: 14px;
+  }
+}
+
+/* 2xl: 1536px+ */
+@media (min-width: 1536px) {
+  html {
+    font-size: 15px;
+  }
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #020817;
+  --card: #ffffff;
+  --card-foreground: #020817;
+  --popover: #ffffff;
+  --popover-foreground: #020817;
+  --primary: #0077B5;
+  --primary-foreground: #ffffff;
+  --secondary: #e6f2f8;
+  --secondary-foreground: #0f172a;
+  --muted: #e6f2f8;
+  --muted-foreground: #64748b;
+  --accent: #e6f2f8;
+  --accent-foreground: #0f172a;
+  --destructive: #dc2626;
+  --destructive-foreground: #f8fafc;
+  --border: #e2e8f0;
+  --input: #e2e8f0;
+  --ring: #0077B5;
+  --radius: 0.5rem;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+.grid-bg {
+  background-image:
+    linear-gradient(to right, #0077B510 1px, transparent 1px),
+    linear-gradient(to bottom, #0077B510 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.glow-effect {
+  position: absolute;
+  background: radial-gradient(circle, #0077B515 0%, transparent 70%);
+  filter: blur(40px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: #f1f5f9;
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+/* Shimmer / skeleton loading */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    #f1f5f9 0%,
+    #e2e8f0 20%,
+    #f1f5f9 40%,
+    #f1f5f9 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.2s ease-in-out infinite;
+  border-radius: inherit;
+}
